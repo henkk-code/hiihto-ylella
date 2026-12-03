@@ -10,7 +10,7 @@ Kokeiltu ja hylätty – älä palaa näihin:
 
 ### Hierarkia (tärkein ensin)
 1. **Vastauslaatikko** ylimpänä: tilapilleri (✓ Kyllä / Ei lähetyksiä), otsikkolause ja oikealla "Seuraava lähetys" isolla kellonajalla ja lähtölaskennalla ("alkaa 3 h 20 min päästä"). Saman laatikon sisällä viikonlopun lähetykset.
-2. **Välilehdet laskureineen** (GitHub UnderlineNav): Tulevat lähetykset · Kauden kisat. Valittu välilehti näkyy URL-hashissa.
+2. **Välilehdet laskureineen** (GitHub UnderlineNav): Lähetykset · Pistetilanne · Tulokset · Kalenteri. Rivi pysyy näkyvissä (sticky) hiihtosivulla; kapealla näytöllä neljä yhtä leveää osaa ilman laskureita. Valittu välilehti näkyy URL-hashissa.
 3. Alalaita: päivitysaika, datan tila, lähteet.
 
 ### Rakenne (GitHub)
@@ -30,6 +30,7 @@ Kokeiltu ja hylätty – älä palaa näihin:
 
 ### Komponentit
 - Pillerit (täysin pyöreät) lajeille, tiloille ja laskureille; laatikot ja napit 6px pyöristys.
+- Sivujen välinen linkki yläpalkissa ("🏅 Muu urheilu →") on reunallinen toissijainen nappi, ei himmeä tekstilinkki, jotta se ei huku ympäristöön.
 - Ensisijainen nappi PostHog-tyyliin: oranssi, tummempi 3px alareuna (painuu klikatessa). Toissijaiset napit GitHub-tyyliin: pieni, reunallinen ("▶ TV2" avaa Areenan).
 - Lajiemojit suodattimissa ja lajipillereissä (🎿 🎯 ⛷️); pienet viivaikonit metatiedossa. Ei koristekuvituksia.
 

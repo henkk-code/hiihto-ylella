@@ -17,7 +17,7 @@ Rinnalla toinen sivu **Urheilu ilmaiseksi**: kaikki suorat urheilulähetykset ma
 | Lähetykset | Kellonaika, kanava, vain suorat | Telkku.comin TV-opas (~2 vk eteenpäin) |
 | Pistetilanne | Maailmancupin kokonaiskilpailun kärki + paras suomalainen | FIS (hiihto, yhdistetty), en.wikipedia (ampumahiihto) |
 | Hiihtäjät | Maastohiihdon kärkikymmenikön ja parhaan suomalaisen profiili: kauden MC-tulokset, uran MC-voitot, olympia- ja MM-mitalit, esittely | FIS-urheilijasivut, Wikidata, fi.wikipedia |
-| Tulokset | Jokaisen ajetun kisan top 30 (Kauden kisat → tapahtuma → "Top 30") | FIS-tulossivut; Suomen cup Hiihtoliiton tulos-PDF:istä |
+| Tulokset | Jokaisen ajetun kisan top 30 (Tulokset-välilehti uusin ensin; myös Kalenteri → tapahtuma → "Top 30") | FIS-tulossivut; Suomen cup Hiihtoliiton tulos-PDF:istä |
 | Urheilusivu | Kaikki suorat urheilulähetykset ilmaiskanavilla, lajeittain | Telkku.comin TV-opas (sama haku kuin hiihtosivulla) |
 
 Jos FIS tai Telkku ei vastaa, build käyttää edellisen julkaisun tietoja. Sivu ei siis koskaan tyhjene.

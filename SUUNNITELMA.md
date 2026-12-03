@@ -1,6 +1,9 @@
-# Hiihto Ylellä – projektisuunnitelma (v0.8)
+# Hiihto Ylellä – projektisuunnitelma (v0.9)
 
-*Päivitetty 2026-11-28. Tila: **vaiheet 1, 4 (pistetilanne) ja 5 (hiihtäjäprofiilit) toteutettu** → https://henkk-code.github.io/hiihto-ylella/*
+*Päivitetty 2026-12-03. Tila: **vaiheet 1, 4 (pistetilanne), 5 (hiihtäjäprofiilit), 6 (tulokset) ja 7 (navigointi) toteutettu** → https://henkk-code.github.io/hiihto-ylella/*
+
+Muutokset v0.8 → v0.9 (hyväksytty ja toteutettu 3.12.2026):
+- **Vaihe 7 – Selkeämpi navigointi**, ks. §4: tulokset ja pistetilanne löytyvät ilman pitkää vieritystä.
 
 **Nykytila (20.11.2026):** Ylen suorat lähetykset kellonaikoineen (Telkku), kauden Yle-tapahtumat (Ylen lista) ja FIS-kisaohjelma. Maastohiihdon maailmancupin kisat, joita Yle ei näytä (Davos, Tour de Ski, Engadin, Oslo, Drammen), näkyvät kauden listalla harmaina ("Ei Ylellä"). Vaihe 2 on peruttu. Mahdollinen jatko on vaihe 3 (muut lajit/kanavat).
 
@@ -230,6 +233,105 @@ Toteutuksessa tarkentui:
 - Live-palvelun etusivun otsikosta tarkistetaan tapahtuman alkupäivä ja vuosi, koska osoitteessa on kausi (`/2027/`) ja edellisen kauden sivu voi jäädä voimaan.
 - Jo jäädytetyt SC-tulokset haetaan kerran uudelleen, jos finaaliajat puuttuvat (enintään 30 päivää tapahtuman jälkeen). Näin Vuokatin sprintit saivat ajat jälkikäteen.
 - Mobiilissa sprintin vaihe näkyy pienenä väliotsikkona, jotta nimet mahtuvat.
+
+**Vaihe 7 – Selkeämpi navigointi** (✅ hyväksytty ja toteutettu 3.12.2026)
+
+Tavoite: menneiden kisojen tulokset ja etenkin maailmancupin pistetilanne löytyvät yhdellä napautuksella ilman pitkää vieritystä, myös kisaviikonloppuna puhelimella.
+
+**Nykytila, mitattu 28.11.2026 julkaistulta sivulta (390 px leveä puhelin):**
+
+| Ongelma | Mittaus |
+|---|---|
+| Välilehdet ovat kaukana alhaalla | Viikonloppuna vastauslaatikossa on 10 lähetystä, ja välilehtirivi alkaa vasta noin 1 620 px kohdalla, eli noin kahden näytöllisen vierityksen jälkeen. Yksi lähetysrivi vie mobiilissa noin 95 px, koska jokaisella on oma metarivi (lajipilleri, paikka, "Maailmancup"). |
+| Maailmancup-välilehti ei näy | Kolmas välilehti jää näytön oikean reunan yli: siitä näkyy vain "Ma…". Käyttäjä ei välttämättä tiedä, että pistetilanne on olemassa. |
+| Tuloksiin on pitkä polku | Kauden kisat → Näytä menneet → tapahtuma auki → Top 30, eli neljä napautusta. Lisäksi menneet tapahtumat ovat piilossa oletuksena, ja käynnissä olevan tapahtuman (Ruka MC) tulokset ovat 26 tapahtuman listan keskellä. |
+| Pistetilanne on pitkä lista | Mobiilissa kuusi laatikkoa (3 lajia × M/N) on päällekkäin, ja jokainen vie noin 500–600 px. Ampumahiihdon naiset ovat noin 3 000 px välilehden alusta. |
+
+**Ehdotus (neljä osaa, suositus ensin):**
+
+**7.1 Välilehdet uudelleen: Lähetykset · Pistetilanne · Tulokset · Kalenteri**
+
+| Nyt | Ehdotus | Hash |
+|---|---|---|
+| Tulevat lähetykset | **Lähetykset** (sama sisältö) | (ei hashia) |
+| Maailmancup (3., piilossa mobiilissa) | **Pistetilanne** (2. paikalle) | `#pistetilanne` (vanha `#maailmancup` ohjautuu tänne) |
+| – | **Tulokset** (uusi) | `#tulokset` |
+| Kauden kisat | **Kalenteri** (tulevat kisat, menneet edelleen napin takana) | `#kalenteri` (vanha `#kausi` ohjautuu) |
+
+- Lyhyemmät nimet, jotta kaikki neljä mahtuvat 360–390 px näytölle ilman sivuttaisvieritystä. Kapealla näytöllä (alle 480 px) välilehdet jakavat rivin neljään yhtä leveään osaan, ja laskurit piilotetaan (ne näkyvät leveämmällä näytöllä).
+- Järjestys: tärkein uusi asia, pistetilanne, heti lähetysten viereen. Tulokset ja kalenteri sen jälkeen.
+- Pistetilanteen laskuri on ajettujen kisojen määrä (esim. "1"), ei pistelistojen määrä, koska se kertoo, kuinka pitkällä kausi on. Tuloksissa laskuri on tulosten määrä, Kalenterissa tulevien tapahtumien määrä.
+
+```
+Nyt (390 px):                          Ehdotus (390 px):
+ Tulevat lähetykset 13  Kauden kisat 26  Ma…    Lähetykset │ Pistetilanne │ Tulokset │ Kalenteri
+ ━━━━━━━━━━━━━━━━━━━━━                          ━━━━━━━━━━
+```
+
+**7.2 Välilehtirivi pysyy näkyvissä (sticky) ja vastauslaatikko tiivistyy**
+
+- Kun välilehtirivi vierii ylös, se jää näytön yläreunaan (sivun taustavärillä, alareunan viiva). Välilehteä vaihdettaessa sivu vierii niin, että valitun välilehden sisältö alkaa heti rivin alta. Näin pistetilanteeseen pääsee yhdellä napautuksella mistä kohdasta tahansa.
+- Suora linkki (`…/#pistetilanne` tai `#tulokset`) avaa välilehden ja vierittää sen näkyviin. Vastauslaatikko jää yläpuolelle.
+- **Vastauslaatikon lähetysrivit tiiviimmiksi:** vastauslaatikossa paikka ja sarja ovat jo otsikon alla pillereinä (esim. "Ruka · Maailmancup"), joten riviltä jätetään metarivi pois. Lajin kertoo vasemman reunan väriviiva, kuten nyt. Rivi: kellonaika – otsikko – kanavanappi. Arvio: rivi 95 px → noin 52 px, ja välilehdet nousevat noin 1 620 px → noin 1 100 px. Lähetykset-välilehden rivit pysyvät ennallaan (niissä ei ole yhteistä otsikkoa).
+- Vastauslaatikkoon ei lisätä tuloksia eikä pistetilannetta (vaiheen 4 linjaus pysyy).
+
+**7.3 Uusi Tulokset-välilehti**
+
+- Yksi laatikko "Tulokset · kausi 2026–27", jossa ajetut kisat **uusin ensin** päiväryhmittäin ("Perjantai 27.11." + "eilen"), kuten lähetyksissä.
+- Kisarivi: lajiväriviiva, kisan nimi (esim. "M 10 km väliaikalähtö (p)"), metatietona paikka ja sarja (Ruka · Maailmancup). Oikealla voittaja ja paras suomalainen: "1. Klæbo NOR · paras suom. 4. Niskanen". Suomen cupissa (kaikki suomalaisia) näytetään vain voittaja ja seura.
+- Rivin napautus avaa saman top 30 -listan kuin nyt (vaihe 6), saman laatikon sisällä. Vain yksi auki kerrallaan.
+- Lajisuodatin koskee myös tätä.
+- **Ampumahiihto:** kisakohtaisia tuloksia ei ole (IBU:n rajapinta on suljettu, ks. vaihe 4). Kun ampumahiihto on valittuna, laatikon alalaidassa on rivi "Ampumahiihdon tulokset: biathlonresults.com ↗". Pistetilanne näkyy normaalisti.
+- Ei muutoksia buildiin eikä dataan: voittaja ja paras suomalainen poimitaan selaimessa jo olemassa olevista top 30 -tuloksista. Jos paras suomalainen ei ole top 30:ssä, näytetään "ei suomalaisia top 30:ssä".
+- Kalenterin top 30 -napit säilyvät, joten tulokset löytyvät myös tapahtuman kautta.
+
+```
+┌ Tulokset · kausi 2026–27 ──────────────────────────────┐
+│ Perjantai 27.11.  eilen                       3 kisaa  │
+│▌M 10 km väliaikalähtö (p)   1. Loewstroem Nyenget NOR▸ │
+│▌Ruka · Maailmancup             paras suom. 7. Anttola  │
+│▌N 10 km väliaikalähtö (p)      1. Andersson SWE      ▸ │
+│▌Ruka · Maailmancup           paras suom. 6. Matintalo  │
+│ …                                                      │
+│ Sunnuntai 22.11.  6 pv sitten                 2 kisaa  │
+│▌M 20 km (v)                    1. Liekari            ▸ │
+│▌Ruka · Suomen cup                                      │
+└────────────────────────────────────────────────────────┘
+```
+(Esimerkin nimet ovat julkaistusta datasta 28.11.2026.)
+
+
+**7.4 Pistetilanne lyhyemmäksi: lajivalitsin välilehden sisällä**
+
+- Välilehden ylälaitaan segmenttivalitsin `🎿 Hiihto | 🎯 Ampumahiihto | ⛷️ Yhdistetty`. Kerralla näkyy yhden lajin miehet ja naiset: työpöydällä rinnakkain (yksi näytöllinen), mobiilissa kaksi laatikkoa päällekkäin (noin 1 000 px nykyisen 3 000 px sijaan).
+- Valitsimessa on vain yläpalkin suodattimessa valitut lajit. Jos valittuna on vain yksi laji, valitsin piilotetaan. Valinta muistetaan ja näkyy hashissa (`#pistetilanne/ampumahiihto`), joten linkin voi jakaa.
+- Muu sisältö (kärkiviisikko, "Näytä sijat 6–10", paras suomalainen, profiilit) pysyy ennallaan.
+
+**Pikanäppäimet:** `p` = Pistetilanne, `u` = Tulokset, `v` vaihtaa välilehteä kuten nyt. Ohje päivitetään `?`-dialogiin.
+
+**Hylätyt vaihtoehdot:**
+- *Alanavigaatiopalkki mobiilissa* (sovellusmainen, kiinteä alareuna): helpoin peukalolle, mutta rikkoo GitHub-rakenteen ja vie pysyvästi tilaa ruudulta. Sticky-välilehdet ajavat saman asian.
+- *Pistetilanteen tiivistelmä vastauslaatikkoon* ("Loewstroem Nyenget johtaa"): sotkee sivun pääkysymyksen, ja vaiheessa 4 päätettiin pitää vastauslaatikko puhtaana.
+- *Viikonlopun lähetysten taittaminen vastauslaatikossa* (vain tämän päivän lähetykset auki): vastauslaatikon pitää vastata koko viikonlopun kysymykseen kerralla. Tiivistys (7.2) riittää.
+
+**Työmäärä:** noin 0,5–1 pv, kaikki `site/index.html`:ssä ja `site/common.css`:ssä (välilehdet 1–2 h, sticky ja tiivistys 1 h, Tulokset-välilehti 2–3 h, lajivalitsin 1 h). Build ja data pysyvät ennallaan. Urheilusivu käyttää samaa `common.css`:ää, joten tarkistetaan, ettei sen välilehdet muutu (sticky vain hiihtosivulle, ellei toisin päätetä).
+
+**Avoimet kysymykset (suositus ensin):**
+1. **Välilehtien järjestys:** ✔ Lähetykset · Pistetilanne · Tulokset · Kalenteri. Vaihtoehto: aikajärjestys Lähetykset · Kalenteri · Tulokset · Pistetilanne.
+2. **Pistetilanteen lajivalitsin:** ✔ laji kerrallaan (M + N rinnakkain). Vaihtoehto: sarja kerrallaan (Miehet | Naiset, kaikki lajit) tai ei valitsinta (kaikki kuusi laatikkoa kuten nyt).
+3. **Vastauslaatikon tiivistys:** ✔ metarivi pois vastauslaatikon riveiltä. Vaihtoehto: ei tiivistystä, pelkkä sticky-välilehtirivi.
+4. **Sticky myös urheilusivulle:** ✔ ei nyt, vain hiihtosivulle. Vaihtoehto: sama ratkaisu molemmille.
+
+Kaikki avoimet kysymykset ratkaistiin suositusten (✔) mukaan.
+
+Toteutuksessa tarkentui (3.12.2026):
+- **"Muu urheilu →" näkyvämmäksi** (käyttäjän lisäys): linkki on nyt reunallinen toissijainen nappi 🏅-emojilla eikä himmeä tekstilinkki, jotta se ei huku uusien välilehtien ja lajipillereiden rinnalla. Urheilusivun "Hiihto Ylellä →" on samaa tyyliä (🎿); alle 420 px:n näytöllä teksti lyhenee muotoon "Hiihto →", jotta teemanappi mahtuu samalle riville.
+- Mitattu 390 px puhelimella samalla datalla (12 lähetystä vastauslaatikossa): välilehtirivi alkaa 2 138 px → 1 504 px. Tiivis rivi vie 49–87 px, koska Ylen pitkät otsikot ("Hiihdon maailmancup, naisten 10 km (p) väliaikalähdöin") rivittyvät mobiilissa 2–3 riville.
+- Tiiviillä rivillä näkyy työpöydällä alku- ja loppuaika samalla rivillä, mobiilissa vain alkamisaika (loppuaika ei mahdu kapeaan sarakkeeseen).
+- Välilehteä vaihdettaessa sivu vierii vain, jos välilehtirivi on jo jumissa ylhäällä. Muuten sisältö alkaa jo valmiiksi rivin alta, eikä vastauslaatikkoa vieritetä pois turhaan. Suora linkki vierittää aina.
+- Pistetilanteen laskuri on valitun lajin ajettujen kisojen määrä (M ja N, suurempi). Lajivalitsimessa ovat vain ne valitut lajit, joissa on jo ajettu kisoja.
+- Tulokset-välilehdellä nimi on sukunimi (kaikki etunimen jälkeen, esim. "Hoesflot Klaebo"), viesteissä joukkueen nimi. Jos voittaja on suomalainen, "paras suom." jätetään pois.
+- Tunnettu datavirhe: yhdessä Suomen cupin PDF:ssä (Ruka 22.11., 20 km) aika on jäsentynyt seuran paikalle. Tulokset-rivi ei näytä aikaa seurana, mutta top 30 -listassa se näkyy edelleen. Korjaus kuuluu buildiin, ei tähän vaiheeseen.
 
 ## 5. Hakemistorakenne
 

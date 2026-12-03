@@ -68,8 +68,15 @@ h1, h2, h3, p { margin: 0; }
 .top .wrap { display: flex; align-items: center; flex-wrap: wrap; gap: 10px 16px; min-height: 60px; padding-top: 10px; padding-bottom: 10px; }
 .brand { display: flex; align-items: center; gap: 10px; color: var(--text); font-size: 17px; font-weight: 700; letter-spacing: -.01em; }
 .brand:hover { text-decoration: none; }
-.xlink { font-size: 13px; font-weight: 500; color: var(--muted); white-space: nowrap; }
-.xlink:hover { color: var(--text); }
+/* Sivujen välinen linkki: reunallinen toissijainen nappi, jotta se ei huku yläpalkkiin */
+.xlink {
+  display: inline-flex; align-items: center; gap: 6px; height: 30px; padding: 0 11px; border-radius: 6px;
+  font-size: 13px; font-weight: 600; color: var(--text); background: var(--box-2);
+  border: 1px solid var(--border); white-space: nowrap;
+}
+.xlink:hover { color: var(--text); background: var(--hover); border-color: var(--faint); text-decoration: none; }
+.xlink .em { font-size: 14px; line-height: 1; }
+@media (max-width: 419px) { .xl-long { display: none; } }   /* urheilusivulla teemanappi mahtuu samalle riville */
 .logo { display: grid; place-items: center; width: 28px; height: 28px; border-radius: 6px; background: var(--accent); }
 .logo svg { width: 18px; height: 18px; }
 .controls { margin-left: auto; display: flex; align-items: center; gap: 10px; }

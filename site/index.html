@@ -129,13 +129,69 @@ button.ev-row:hover { background: var(--hover); }
 .prof-empty { margin-top: 4px; color: var(--muted); font-size: 13px; }
 .prof-links { display: flex; flex-wrap: wrap; gap: 4px 14px; margin-top: 10px; font-size: 13px; }
 @media (max-width: 599px) { .sr, .sep { padding-left: 12px; padding-right: 12px; } .prof { padding-left: 12px; padding-right: 12px; } }
+/* Pistetilanteen lajivalitsin (segmentit) */
+.seg { display: inline-flex; margin-bottom: 16px; padding: 2px; gap: 2px; background: var(--box-2); border: 1px solid var(--border); border-radius: 6px; max-width: 100%; }
+.seg button {
+  display: inline-flex; align-items: center; gap: 6px; height: 30px; padding: 0 12px; min-width: 0;
+  font: inherit; font-size: 14px; font-weight: 500; color: var(--muted); background: none; border: 1px solid transparent; border-radius: 5px; cursor: pointer; white-space: nowrap;
+}
+.seg button:hover { color: var(--text); background: var(--hover); }
+.seg button[aria-pressed="true"] { color: var(--text); font-weight: 600; background: var(--cbg); border-color: color-mix(in srgb, var(--c) 45%, transparent); }
+@media (max-width: 479px) { .seg { display: flex; } .seg button { flex: 1 1 0; justify-content: center; padding: 0 4px; font-size: 13px; gap: 4px; } }
+
+/* --- Tulokset --- */
+.rr-row {
+  display: grid; grid-template-columns: 1fr auto 16px; gap: 0 14px; align-items: center; width: 100%;
+  padding: 10px 16px 10px 13px; font: inherit; color: inherit; text-align: left; background: none;
+  border: 0; border-left: 3px solid var(--c); cursor: pointer;
+}
+.rr-row:hover { background: var(--hover); }
+.rr-name { display: block; font-weight: 600; overflow-wrap: anywhere; }
+.rr-name .disc { color: var(--muted); font-weight: 400; }
+.rr-meta { display: block; color: var(--muted); font-size: 13px; line-height: 20px; }
+.rr-win { text-align: right; font-size: 14px; line-height: 20px; }
+.rr-win .w { display: block; font-weight: 600; }
+.rr-win .nat { margin-left: 4px; color: var(--muted); font-size: 13px; font-weight: 400; }
+.rr-win .f { display: block; color: var(--muted); font-size: 13px; }
+.rr-win .f strong { color: var(--text); font-weight: 600; }
+.rr .chev { width: 16px; height: 16px; color: var(--faint); transition: transform .15s; }
+.rr-row[aria-expanded="true"] .chev { transform: rotate(90deg); }
+.rr .res { margin: 0 16px 12px; }
+.box-head + .grp { border-top: 0; }
+.box-foot { padding: 8px 16px; background: var(--box-2); border-top: 1px solid var(--border-muted); color: var(--muted); font-size: 13px; }
+@media (max-width: 599px) {
+  .rr-row { grid-template-columns: 1fr 16px; gap: 0 10px; padding: 10px 12px 10px 9px; }
+  .rr-win { grid-column: 1; grid-row: 2; margin-top: 2px; text-align: left; font-size: 13px; }
+  .rr-win .w, .rr-win .f { display: inline; }
+  .rr-win .f::before { content: " · "; }
+  .rr .chev { grid-column: 2; grid-row: 1 / span 2; }
+  .rr .res { margin: 0 12px 12px; }
+  .box-foot { padding-left: 12px; padding-right: 12px; }
+}
+
+/* --- Vastauslaatikon tiiviit lähetysrivit: kellonaika – otsikko – kanavanappi --- */
+.bc.compact { grid-template-columns: 112px 1fr auto; align-items: center; padding-top: 10px; padding-bottom: 10px; }
+.bc.compact .t0, .bc.compact .t1 { display: inline; }
+@media (max-width: 599px) {
+  .bc.compact { grid-template-columns: 56px 1fr auto; }
+  .bc.compact .t1 { display: none; }
+}
+
+/* --- Välilehdet: hiihtosivulla pysyvät näkyvissä, kapealla neljä yhtä leveää --- */
+.tabs.sticky { position: sticky; top: 0; z-index: 10; background: var(--bg); }
+.nav-row { scroll-margin-top: 60px; }
+@media (max-width: 479px) {
+  .tabs.sticky { gap: 0; }
+  .tabs.sticky .tab { flex: 1 1 0; justify-content: center; min-width: 0; padding: 12px 2px; font-size: 13px; }
+  .tabs.sticky .counter { display: none; }
+}
 </style>
 </head>
 <body>
 <header class="top">
   <div class="wrap">
     <a class="brand" href="./"><span class="logo" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round"><path d="M4 15 L20 8"/><path d="M4 20 L20 13"/><circle cx="15" cy="4.5" r="1.6" fill="#fff" stroke="none"/></svg></span><h1 style="font-size:inherit">Hiihto Ylellä</h1></a>
-    <a class="xlink" href="urheilu/">Muu urheilu →</a>
+    <a class="xlink" href="urheilu/"><span class="em" aria-hidden="true">🏅</span>Muu urheilu →</a>
     <div class="controls">
       <div class="chips" id="filters" role="group" aria-label="Lajit"></div>
       <button class="icon-btn" type="button" id="theme-btn"></button>
@@ -150,19 +206,25 @@ button.ev-row:hover { background: var(--hover); }
     <div class="hero-top"><div class="hero-main"><p class="hero-sub">Ladataan…</p></div></div>
   </section>
 
-  <nav class="tabs" role="tablist" aria-label="Näkymät">
+  <div id="tabs-anchor"></div>
+  <nav class="tabs sticky" role="tablist" aria-label="Näkymät">
     <button class="tab" role="tab" id="tab-bc" aria-controls="panel-bc" data-tab="lahetykset" aria-selected="true">
       <svg class="ico" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><rect x="1.5" y="3" width="13" height="9" rx="1.5"/><path d="M5.5 14.5h5"/></svg>
-      Tulevat lähetykset <span class="counter" id="cnt-bc">0</span></button>
-    <button class="tab" role="tab" id="tab-season" aria-controls="panel-season" data-tab="kausi" aria-selected="false">
-      <svg class="ico" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><rect x="1.5" y="2.5" width="13" height="12" rx="1.5"/><path d="M1.5 6.5h13M5 1v3M11 1v3"/></svg>
-      Kauden kisat <span class="counter" id="cnt-season">0</span></button>
-    <button class="tab" role="tab" id="tab-mc" aria-controls="panel-mc" data-tab="maailmancup" aria-selected="false" hidden>
+      Lähetykset <span class="counter" id="cnt-bc">0</span></button>
+    <button class="tab" role="tab" id="tab-mc" aria-controls="panel-mc" data-tab="pistetilanne" aria-selected="false" hidden>
       <svg class="ico" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M4.5 2h7v4a3.5 3.5 0 0 1-7 0V2zM8 9.5V12M5.5 14.5h5M4.5 3.5h-2a2 2 0 0 0 2 3M11.5 3.5h2a2 2 0 0 1-2 3"/></svg>
-      Maailmancup <span class="counter" id="cnt-mc">0</span></button>
+      Pistetilanne <span class="counter" id="cnt-mc">0</span></button>
+    <button class="tab" role="tab" id="tab-res" aria-controls="panel-res" data-tab="tulokset" aria-selected="false">
+      <svg class="ico" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M3 14.5V1.5M3 2.5h9l-2 3 2 3H3"/></svg>
+      Tulokset <span class="counter" id="cnt-res">0</span></button>
+    <button class="tab" role="tab" id="tab-season" aria-controls="panel-season" data-tab="kalenteri" aria-selected="false">
+      <svg class="ico" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><rect x="1.5" y="2.5" width="13" height="12" rx="1.5"/><path d="M1.5 6.5h13M5 1v3M11 1v3"/></svg>
+      Kalenteri <span class="counter" id="cnt-season">0</span></button>
   </nav>
 
   <section class="panel" id="panel-bc" role="tabpanel" aria-labelledby="tab-bc"></section>
+  <section class="panel" id="panel-mc" role="tabpanel" aria-labelledby="tab-mc" hidden></section>
+  <section class="panel" id="panel-res" role="tabpanel" aria-labelledby="tab-res" hidden></section>
   <section class="panel" id="panel-season" role="tabpanel" aria-labelledby="tab-season" hidden>
     <div class="box">
       <div class="box-head">
@@ -173,8 +235,6 @@ button.ev-row:hover { background: var(--hover); }
     </div>
   </section>
 
-  <section class="panel" id="panel-mc" role="tabpanel" aria-labelledby="tab-mc" hidden></section>
-
   <footer id="footer"><noscript><p>Sivu tarvitsee JavaScriptin.</p></noscript></footer>
 </main>
 
@@ -183,6 +243,8 @@ button.ev-row:hover { background: var(--hover); }
   <dl>
     <dt><kbd>1</kbd> <kbd>2</kbd> <kbd>3</kbd></dt><dd>Laji päälle / pois</dd>
     <dt><kbd>v</kbd></dt><dd>Vaihda välilehteä</dd>
+    <dt><kbd>p</kbd></dt><dd>Pistetilanne</dd>
+    <dt><kbd>u</kbd></dt><dd>Tulokset</dd>
     <dt><kbd>j</kbd> <kbd>k</kbd></dt><dd>Seuraava / edellinen rivi</dd>
     <dt><kbd>Enter</kbd></dt><dd>Avaa kisat, Areena tai hiihtäjän tiedot</dd>
     <dt><kbd>m</kbd></dt><dd>Menneet kisat</dd>
@@ -281,10 +343,26 @@ button.ev-row:hover { background: var(--hover); }
   updateThemeUI();
 
   // --- Välilehdet (URL-hash) ---
-  const TABS = { lahetykset: ["tab-bc", "panel-bc"], kausi: ["tab-season", "panel-season"], maailmancup: ["tab-mc", "panel-mc"] };
-  const tabFromHash = () => { const h = location.hash.slice(1); return TABS[h] ? h : "lahetykset"; };
+  // Järjestys = välilehtien järjestys. Vanhat hashit (#kausi, #maailmancup) ohjautuvat uusille nimille.
+  const TABS = { lahetykset: ["tab-bc", "panel-bc"], pistetilanne: ["tab-mc", "panel-mc"], tulokset: ["tab-res", "panel-res"], kalenteri: ["tab-season", "panel-season"] };
+  const TAB_ALIAS = { kausi: "kalenteri", maailmancup: "pistetilanne" };
+  const MC_SPORT_KEY = "hiihto-ylella:mc-sport";
+  function parseHash() {
+    let h = "";
+    try { h = decodeURIComponent(location.hash.slice(1)); } catch (_) { h = location.hash.slice(1); }
+    const [first, sub] = h.split("/");
+    const name = TAB_ALIAS[first] || first;
+    return { name: TABS[name] ? name : "lahetykset", sub: sub || "", alias: !!TAB_ALIAS[first] };
+  }
+  const tabFromHash = () => parseHash().name;
   const tabVisible = (n) => !$(TABS[n][0]).hidden;
-  let tab = tabFromHash();
+  let mcSport = null;                       // pistetilanteen valittu laji
+  try { mcSport = localStorage.getItem(MC_SPORT_KEY); } catch (_) { /* ei tallennusta */ }
+  const h0 = parseHash();
+  if (h0.name === "pistetilanne" && h0.sub) mcSport = h0.sub;
+  let tab = h0.name;
+  const hashFor = (name) => name === "lahetykset" ? location.pathname + location.search
+    : "#" + name + (name === "pistetilanne" && mcSport ? "/" + mcSport : "");
   function showTab(name, push) {
     if (!tabVisible(name)) name = "lahetykset";
     tab = name;
@@ -293,17 +371,37 @@ button.ev-row:hover { background: var(--hover); }
       $(t).tabIndex = n === name ? 0 : -1;
       $(p).hidden = n !== name;
     }
-    if (push) history.replaceState(null, "", name === "lahetykset" ? location.pathname + location.search : "#" + name);
+    if (push) history.replaceState(null, "", hashFor(name));
     const nav = document.querySelector(".tabs"), el = $(TABS[name][0]);   // kapealla näytöllä valittu välilehti näkyviin
     const r = el.getBoundingClientRect(), n = nav.getBoundingClientRect();
     if (r.right > n.right || r.left < n.left) nav.scrollLeft += r.left - n.left - 8;
+  }
+  // Välilehtirivin luonnollinen paikka (sticky-rivi on tämän kohdan yläpuolella vain, kun se on jumissa ylhäällä)
+  function tabsTop() {
+    const nav = document.querySelector(".tabs");
+    return $("tabs-anchor").getBoundingClientRect().top + window.scrollY + parseFloat(getComputedStyle(nav).marginTop);
+  }
+  // always: suora linkki vierittää välilehdet aina näkyviin; muuten vieritetään vain, jos rivi on jo jumissa
+  // ylhäällä, jotta valitun välilehden sisältö alkaa heti rivin alta.
+  function scrollToTabs(always) {
+    const y = tabsTop();
+    if (always || window.scrollY > y) window.scrollTo(0, y);
+  }
+  function selectTab(name) {
+    showTab(name, true);
+    scrollToTabs(false);
   }
   function cycleTab(d) {
     const names = Object.keys(TABS).filter(tabVisible);
     return names[(names.indexOf(tab) + d + names.length) % names.length];
   }
-  document.querySelectorAll(".tab").forEach((b) => b.addEventListener("click", () => showTab(b.dataset.tab, true)));
-  window.addEventListener("hashchange", () => showTab(tabFromHash(), false));
+  document.querySelectorAll(".tab").forEach((b) => b.addEventListener("click", () => selectTab(b.dataset.tab)));
+  window.addEventListener("hashchange", () => {
+    const h = parseHash();
+    if (h.name === "pistetilanne" && h.sub) { mcSport = h.sub; if (DATA) render(); }
+    showTab(h.name, h.alias);
+    scrollToTabs(true);
+  });
   showTab(tab, false);
 
   // --- Tila ---
@@ -356,7 +454,8 @@ button.ev-row:hover { background: var(--hover); }
   const sportPill = (id, label) => `<span class="pill pill-sport s-${esc(id)}">${EMOJI[id] || ""} ${esc(label)}</span>`;
 
   // --- Lähetykset ---
-  function bcRow(b, now, topics, events) {
+  // compact = vastauslaatikon rivi: paikka ja sarja ovat jo otsikon alla pillereinä, joten metarivi jätetään pois.
+  function bcRow(b, now, topics, events, compact) {
     const { pre, main } = splitTitle(b.title);
     const isNow = new Date(b.start) <= now && now < new Date(b.end);
     const ev = b.event_id ? events[b.event_id] : null;
@@ -365,17 +464,18 @@ button.ev-row:hover { background: var(--hover); }
     const ch = b.live_url
       ? `<a class="btn-sm" href="${esc(b.live_url)}" target="_blank" rel="noopener" title="Katso Areenassa" data-k="l:${esc(b.id)}">${ICON.play}${esc(chName(b.channel))}</a>`
       : `<span class="btn-sm">${ICON.tv}${esc(chName(b.channel))}</span>`;
-    return `<li class="bc s-${esc(b.topic)} nav-row${isNow ? " is-live" : ""}" tabindex="-1" data-k="b:${esc(b.id)}">
+    const meta = compact ? ""
+      : `<div class="meta">${sportPill(b.topic, t ? t.label : b.topic)}${place ? `<span>${ICON.pin}${esc(place)}</span>` : ""}${ev ? `<span>${esc(TYPE_LABEL[ev.type] || ev.type)}</span>` : ""}</div>`;
+    return `<li class="bc s-${esc(b.topic)} nav-row${compact ? " compact" : ""}${isNow ? " is-live" : ""}" tabindex="-1" data-k="b:${esc(b.id)}">
       <div class="t"><span class="t0">${time(b.start)}</span><span class="t1">–${time(b.end)}</span></div>
       <div>
-        <div class="title">${isNow ? `<span class="pill pill-live">LIVE</span>` : ""}${esc(main)}</div>
-        <div class="meta">${sportPill(b.topic, t ? t.label : b.topic)}${place ? `<span>${ICON.pin}${esc(place)}</span>` : ""}${ev ? `<span>${esc(TYPE_LABEL[ev.type] || ev.type)}</span>` : ""}</div>
+        <div class="title">${isNow ? `<span class="pill pill-live">LIVE</span>` : ""}${esc(main)}</div>${meta}
       </div>
       <div>${ch}</div>
     </li>`;
   }
 
-  function dayGroups(list, now, todayKey) {
+  function dayGroups(list, now, todayKey, compact) {
     const topics = topicById(), events = eventById();
     const groups = new Map();
     for (const b of list) {
@@ -387,7 +487,7 @@ button.ev-row:hover { background: var(--hover); }
     for (const [k, items] of groups) {
       const rel = relDay(todayKey, k);
       html += `<div class="grp"><strong>${esc(cap(fmtWeekdayLong.format(keyToUTC(k))))} ${dm(k)}</strong>${rel ? `<span class="pill pill-gray">${rel}</span>` : ""}<span class="cnt">${items.length} ${items.length === 1 ? "lähetys" : "lähetystä"}</span></div>
-        <ul class="rows">${items.map((b) => bcRow(b, now, topics, events)).join("")}</ul>`;
+        <ul class="rows">${items.map((b) => bcRow(b, now, topics, events, compact)).join("")}</ul>`;
     }
     return html;
   }
@@ -442,7 +542,8 @@ button.ev-row:hover { background: var(--hover); }
     }).join("");
   }
 
-  function resultHtml(res, rid) {
+  // idp = id-etuliite: sama lista voi olla auki sekä Kalenterissa (t-) että Tuloksissa (tr-)
+  function resultHtml(res, rid, idp = "t") {
     const relay = res.kind === "relay";
     const phased = res.rows.some((x) => x.phase);         // sprintti: aika ja ero (finalistit) + vaihe
     const rows = res.rows.map((x, i) => {
@@ -457,8 +558,71 @@ button.ev-row:hover { background: var(--hover); }
         <span class="nm">${medal}<span class="who">${esc(x.name)}</span>${sub}${mem}</span>${right}</li>`;
     }).join("");
     const more = res.ranked > res.rows.length ? `Koko tulosluettelo (${res.ranked} sijoitettua)` : "Koko tulosluettelo";
-    return `<div class="res${phased ? " phased" : ""}" id="t-${rid}"><ol>${rows}</ol>
+    return `<div class="res${phased ? " phased" : ""}" id="${idp}-${rid}"><ol>${rows}</ol>
       <div class="res-foot"><a href="${esc(res.url)}" target="_blank" rel="noopener">${more}: ${esc(res.source)} ↗</a></div></div>`;
+  }
+
+  // --- Tulokset: ajetut kisat uusin ensin, voittaja ja paras suomalainen poimitaan top 30 -tuloksista ---
+  const relPast = (todayKey, k) => {
+    const d = daysBetween(k, todayKey);
+    return d === 0 ? "tänään" : d === 1 ? "eilen" : d === 2 ? "toissapäivänä" : d > 0 ? `${d} pv sitten` : "";
+  };
+  const surname = (n) => { const p = String(n).trim().split(/\s+/); return p.length > 1 ? p.slice(1).join(" ") : p[0]; };
+  const isClub = (c) => !!c && !/^\d+[:.,]\d/.test(c);   // PDF-jäsennyksessä seuran paikalle voi jäädä aika
+  const raceTopic = (e, r) => e.sport === "ampumahiihto" ? "ampumahiihto" : r.discipline === "NK" ? "yhdistetty" : "hiihto";
+  function resultList() {
+    const all = DATA.results || {}, out = [];
+    for (const e of DATA.events) {
+      for (const r of e.races || []) {
+        if (!r.res || !all[r.res]) continue;
+        const topic = raceTopic(e, r);
+        if (active.has(topic)) out.push({ e, r, res: all[r.res], topic });
+      }
+    }
+    return out.sort((a, b) => b.r.date.localeCompare(a.r.date));   // vakaa: päivän sisällä kisaohjelman järjestys
+  }
+  function resultRow({ e, r, res, topic }) {
+    const rid = esc(r.res), open = openResult === r.res;
+    const intl = res.rows.some((x) => x.nat);                    // Suomen cupissa ei maita, vain seurat
+    const relay = res.kind === "relay";
+    const nm = (x) => esc(relay ? x.name : surname(x.name));
+    const win = res.rows[0];
+    let w = "", f = "";
+    if (win) {
+      w = `${win.rank}. ${nm(win)}${intl && win.nat ? `<span class="nat">${esc(win.nat)}</span>` : ""}`;
+      if (intl && win.nat !== "FIN") {
+        const fin = res.rows.find((x) => x.nat === "FIN");
+        f = fin ? `paras suom. <strong>${fin.rank}. ${nm(fin)}</strong>` : "ei suomalaisia top 30:ssä";
+      } else if (!intl && isClub(win.club)) f = esc(win.club);
+    }
+    const disc = DISC_LABEL[r.discipline] ? ` <span class="disc">· ${DISC_LABEL[r.discipline]}</span>` : "";
+    return `<li class="rr s-${esc(topic)}">
+      <button type="button" class="rr-row nav-row" data-res="${rid}" data-k="rr:${rid}" aria-expanded="${open}" aria-controls="tr-${rid}">
+        <span><span class="rr-name">${esc(r.gender)} ${esc(r.name_fi)}${disc}</span><span class="rr-meta">${esc(e.place)} · ${esc(TYPE_LABEL[e.type] || e.type)}</span></span>
+        <span class="rr-win">${w ? `<span class="w">${w}</span>` : ""}${f ? `<span class="f">${f}</span>` : ""}</span>
+        ${ICON.chev}
+      </button>${open ? resultHtml(res, rid, "tr") : ""}
+    </li>`;
+  }
+  function renderResults(todayKey) {
+    const list = resultList();
+    $("cnt-res").textContent = list.length;
+    const groups = new Map();
+    for (const it of list) {
+      if (!groups.has(it.r.date)) groups.set(it.r.date, []);
+      groups.get(it.r.date).push(it);
+    }
+    let html = "";
+    for (const [k, items] of groups) {
+      const rel = relPast(todayKey, k);
+      html += `<div class="grp"><strong>${esc(cap(fmtWeekdayLong.format(keyToUTC(k))))} ${dm(k)}</strong>${rel ? `<span class="pill pill-gray">${rel}</span>` : ""}<span class="cnt">${items.length} ${items.length === 1 ? "kisa" : "kisaa"}</span></div>
+        <ul class="rows">${items.map(resultRow).join("")}</ul>`;
+    }
+    const bia = active.has("ampumahiihto")
+      ? `<div class="box-foot">Ampumahiihdon tulokset: <a href="https://www.biathlonresults.com/" target="_blank" rel="noopener">biathlonresults.com ↗</a></div>` : "";
+    $("panel-res").innerHTML = `<div class="box">
+      <div class="box-head"><span class="grow">Tulokset · kausi ${esc(DATA.season)}</span><span>FIS ja Hiihtoliitto</span></div>
+      ${html || `<p class="empty">${active.has("hiihto") || active.has("yhdistetty") ? "Valituissa lajeissa ei ole vielä tuloksia." : "Ampumahiihdon kisakohtaisia tuloksia ei ole tällä sivulla, koska IBU:n tulospalvelu ei ole avoin."}</p>`}${bia}</div>`;
   }
 
   // --- Maailmancup ---
@@ -543,16 +707,31 @@ button.ev-row:hover { background: var(--hover); }
       ${moreBtn}
     </div>`;
   }
+  function setMcSport(id) {
+    mcSport = id;
+    try { localStorage.setItem(MC_SPORT_KEY, id); } catch (_) { /* ohita */ }
+    render();
+  }
   function renderStandings() {
     const all = (DATA.standings || []).filter((s) => s.done > 0 && s.rows.length);
     $("tab-mc").hidden = all.length === 0;
-    if (!all.length) { if (tab === "maailmancup") showTab("lahetykset", false); return; }
-    if (tabFromHash() === "maailmancup" && tab !== "maailmancup") showTab("maailmancup", false);
-    const shown = all.filter((s) => active.has(s.topic));
-    $("cnt-mc").textContent = shown.length;
+    if (!all.length) { if (tab === "pistetilanne") showTab("lahetykset", false); return; }
+    if (tabFromHash() === "pistetilanne" && tab !== "pistetilanne") showTab("pistetilanne", false);
+    // Lajivalitsin: vain yläpalkissa valitut lajit, joissa on ajettu kisoja. Yksi laji kerrallaan (M + N).
+    const sports = DATA.topics.map((t) => t.id).filter((id) => active.has(id) && all.some((s) => s.topic === id));
+    const cur = sports.includes(mcSport) ? mcSport : sports[0] || null;
+    if (cur !== mcSport) mcSport = cur;                         // tallennettu valinta säilyy, vaikka laji olisi nyt suodatettu pois
+    if (tab === "pistetilanne" && location.hash.slice(1) !== hashFor("pistetilanne").slice(1)) history.replaceState(null, "", hashFor("pistetilanne"));
+    const shown = all.filter((s) => s.topic === cur);
+    $("cnt-mc").textContent = Math.max(0, ...shown.map((s) => s.done));   // ajettujen kisojen määrä
+    const topics = topicById();
+    const seg = sports.length > 1
+      ? `<div class="seg" role="group" aria-label="Laji">${sports.map((id) =>
+          `<button type="button" class="s-${esc(id)}" data-mcs="${esc(id)}" data-k="mcs:${esc(id)}" aria-pressed="${id === cur}"><span aria-hidden="true">${EMOJI[id] || ""}</span>${esc(topics[id] ? topics[id].label : id)}</button>`).join("")}</div>`
+      : "";
     const bia = shown.some((s) => s.source === "Wikipedia");
     $("panel-mc").innerHTML = shown.length
-      ? `<div class="mc-grid">${shown.map(standingsBox).join("")}</div>
+      ? `${seg}<div class="mc-grid">${shown.map(standingsBox).join("")}</div>
          <p class="mc-note">Kokonaispisteet. Lähteet: FIS (hiihto, yhdistetty)${bia ? " ja Wikipedia (ampumahiihto; vain kärkikymmenikkö, joten paras suomalainen näkyy vain sen sisällä)" : ""}.${shown.some((s) => s.topic === "hiihto") && Object.keys(DATA.athletes || {}).length ? " Hiihtäjän nimestä aukeavat tiedot: tulokset ja mitalit FIS, esittely Wikipedia." : ""}</p>`
       : `<div class="box"><p class="empty">Valituissa lajeissa ei ole vielä ajettu maailmancupin kisoja.</p></div>`;
   }
@@ -620,13 +799,13 @@ button.ev-row:hover { background: var(--hover); }
         </div>
         <div class="hero-next">${nextHtml}</div>
       </div>
-      ${n ? `<div class="hero-list">${dayGroups(inWindow, now, todayKey)}</div>` : ""}`;
+      ${n ? `<div class="hero-list">${dayGroups(inWindow, now, todayKey, true)}</div>` : ""}`;
 
-    // --- Tulevat lähetykset ---
+    // --- Lähetykset ---
     $("cnt-bc").textContent = later.length;
     $("panel-bc").innerHTML = `<div class="box">${later.length
-      ? dayGroups(later, now, todayKey)
-      : `<p class="empty">Ei muita tiedossa olevia lähetyksiä. Yle julkaisee lähetysajat noin kaksi viikkoa etukäteen – katso tulevat kisat <a href="#kausi">Kauden kisat</a> -välilehdeltä.</p>`}</div>`;
+      ? dayGroups(later, now, todayKey, false)
+      : `<p class="empty">Ei muita tiedossa olevia lähetyksiä. Yle julkaisee lähetysajat noin kaksi viikkoa etukäteen – katso tulevat kisat <a href="#kalenteri">Kalenteri</a>-välilehdeltä.</p>`}</div>`;
 
     // --- Kausi ---
     const horizonKey = addDays(todayKey, DATA.horizon_days || 13);
@@ -642,6 +821,7 @@ button.ev-row:hover { background: var(--hover); }
     tp.hidden = past.length === 0;
     tp.textContent = showPast ? "Piilota menneet" : `Näytä menneet (${past.length})`;
 
+    renderResults(todayKey);
     renderStandings();
     renderStatus();
 
@@ -702,6 +882,8 @@ button.ev-row:hover { background: var(--hover); }
   });
   $("panel-mc").addEventListener("click", (e) => {
     if (e.target.closest("a")) return;
+    const seg = e.target.closest("button[data-mcs]");
+    if (seg) { setMcSport(seg.dataset.mcs); return; }
     const more = e.target.closest("button[data-more]");
     if (more) { toggleTen(more.dataset.more); return; }
     const row = e.target.closest("[data-row-prof]");
@@ -711,13 +893,18 @@ button.ev-row:hover { background: var(--hover); }
       if (b) b.focus({ preventScroll: true });
     }
   });
+  $("panel-res").addEventListener("click", (e) => {
+    if (e.target.closest("a")) return;
+    const rb = e.target.closest("button[data-res]");
+    if (rb) toggleResult(rb.dataset.res);
+  });
   $("panel-bc").addEventListener("click", (e) => {
-    if (e.target.closest('a[href="#kausi"]')) { e.preventDefault(); showTab("kausi", true); }
+    if (e.target.closest('a[href="#kalenteri"]')) { e.preventDefault(); selectTab("kalenteri"); }
   });
   document.querySelector(".tabs").addEventListener("keydown", (e) => {
     if (e.key !== "ArrowLeft" && e.key !== "ArrowRight") return;
     const next = cycleTab(e.key === "ArrowRight" ? 1 : -1);
-    showTab(next, true); $(TABS[next][0]).focus(); e.preventDefault();
+    selectTab(next); $(TABS[next][0]).focus(); e.preventDefault();
   });
 
   document.addEventListener("keydown", (e) => {
@@ -728,8 +915,13 @@ button.ev-row:hover { background: var(--hover); }
     const k = e.key;
     if (k === "t") { toggleTheme(); e.preventDefault(); return; }
     if (k === "?") { openKeys(); e.preventDefault(); return; }
-    if (k === "v") { showTab(cycleTab(1), true); e.preventDefault(); return; }
+    if (k === "v") { selectTab(cycleTab(1)); e.preventDefault(); return; }
     if (!DATA) return;
+    if (k === "p" || k === "u") {
+      const name = k === "p" ? "pistetilanne" : "tulokset";
+      if (tabVisible(name)) { selectTab(name); e.preventDefault(); }
+      return;
+    }
     if (/^[1-9]$/.test(k)) {
       const topic = DATA.topics[+k - 1];
       if (topic) { toggleTopic(topic.id); e.preventDefault(); }
@@ -738,7 +930,7 @@ button.ev-row:hover { background: var(--hover); }
     switch (k) {
       case "j": moveRow(1); break;
       case "k": moveRow(-1); break;
-      case "m": if (tab !== "kausi") showTab("kausi", true); togglePast(); break;
+      case "m": if (tab !== "kalenteri") selectTab("kalenteri"); togglePast(); break;
       case "Enter": {
         if (!t.matches || !t.matches("li.nav-row")) return;
         if (t.dataset.rowProf) { toggleProfile(t.dataset.rowProf); break; }
@@ -759,6 +951,9 @@ button.ev-row:hover { background: var(--hover); }
       active = loadActive(d.topics);
       buildFilters();
       render();
+      const h = parseHash();
+      if (h.alias) history.replaceState(null, "", hashFor(tab));    // #kausi → #kalenteri, #maailmancup → #pistetilanne
+      if (h.name !== "lahetykset" && tab === h.name) scrollToTabs(true);   // suora linkki: välilehti näkyviin, vastauslaatikko yläpuolelle
       setInterval(render, 60 * 1000);   // LIVE-merkinnät, lähtölaskenta ja menneiden piilotus ajan tasalle
     })
     .catch((err) => {
